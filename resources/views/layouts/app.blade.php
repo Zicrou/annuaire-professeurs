@@ -9,7 +9,7 @@
     </style>
 </head>
 <body>
-<header class="topbar"><div class="shell nav"><a href="{{ route('teachers.index') }}" class="brand"><span class="brandmark">A</span><span>Académia</span></a><nav class="navlinks"><a href="{{ route('teachers.index') }}">Annuaire</a><a class="button" href="{{ route('teachers.create') }}">＋ Ajouter un professeur</a></nav></div></header>
+<header class="topbar"><div class="shell nav"><a href="{{ route('teachers.index') }}" class="brand"><span class="brandmark">A</span><span>Académia</span></a><nav class="navlinks"><a href="{{ route('teachers.index') }}">Annuaire</a>@auth<a class="button" href="{{ route('teachers.create') }}">＋ Ma fiche professeur</a><form method="POST" action="{{ route('logout') }}" style="display:inline">@csrf<button type="submit" class="button secondary">Déconnexion</button></form>@else<a href="{{ route('login') }}">Connexion</a><a class="button" href="{{ route('register') }}">Inscription professeur</a>@endauth</nav></div></header>
 <main class="shell main">@if(session('success'))<div class="flash">{{ session('success') }}</div>@endif @yield('content')</main>
 <footer class="footer"><div class="shell">Académia · Annuaire des professeurs</div></footer>
 </body>

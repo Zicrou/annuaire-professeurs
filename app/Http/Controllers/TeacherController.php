@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Teacher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TeacherController extends Controller
@@ -30,13 +32,22 @@ class TeacherController extends Controller
         return view('teachers.index', compact('teachers', 'domains'));
     }
 
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
-        return view('teachers.create');
+        $teacher = Auth::user()->teacher;
+        if ($teacher) {
+            return redirect()->route('teachers.show', $teacher);
+        }
+
+        return view('teachers.create', ['teacher' => null, 'editing' => false]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->user()->teacher()->exists()) {
+            return redirect()->route('teachers.show', $request->user()->teacher);
+        }
+
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
@@ -44,12 +55,40 @@ class TeacherController extends Controller
             'phone' => ['nullable', 'string', 'max:40'],
             'domain' => ['required', 'string', 'max:120'],
             'institution' => ['nullable', 'string', 'max:180'],
+            'has_taught_before' => ['required', 'boolean'],
             'diplomas' => ['required', 'string', 'max:5000'],
             'bio' => ['nullable', 'string', 'max:5000'],
         ]);
-        $teacher = Teacher::create($data);
+        $teacher = $request->user()->teacher()->create($data);
 
-        return redirect()->route('teachers.show', $teacher)->with('success', 'Le professeur a bien été ajouté à l’annuaire.');
+        return redirect()->route('teachers.show', $teacher)->with('success', 'Votre fiche a bien été ajoutée à l’annuaire.');
+    }
+
+    public function edit(Request $request, Teacher $teacher): View
+    {
+        abort_unless((int) $teacher->user_id === (int) $request->user()->id, 403);
+
+        return view('teachers.create', ['teacher' => $teacher, 'editing' => true]);
+    }
+
+    public function update(Request $request, Teacher $teacher): RedirectResponse
+    {
+        abort_unless((int) $teacher->user_id === (int) $request->user()->id, 403);
+
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('teachers', 'email')->ignore($teacher->id)],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'domain' => ['required', 'string', 'max:120'],
+            'institution' => ['nullable', 'string', 'max:180'],
+            'has_taught_before' => ['required', 'boolean'],
+            'diplomas' => ['required', 'string', 'max:5000'],
+            'bio' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $teacher->update($data);
+
+        return redirect()->route('teachers.show', $teacher)->with('success', 'Votre fiche a bien été mise à jour.');
     }
 
     public function show(Teacher $teacher): View
