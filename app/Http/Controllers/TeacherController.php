@@ -56,6 +56,7 @@ class TeacherController extends Controller
             'domain' => ['required', 'string', 'max:120'],
             'institution' => ['nullable', 'string', 'max:180'],
             'has_taught_before' => ['required', 'boolean'],
+            'annee_experience' => ['nullable', 'string', Rule::in(array_keys(Teacher::EXPERIENCE_OPTIONS))],
             'diplomas' => ['required', 'string', 'max:5000'],
             'bio' => ['nullable', 'string', 'max:5000'],
         ]);
@@ -83,6 +84,7 @@ class TeacherController extends Controller
             'domain' => ['required', 'string', 'max:120'],
             'institution' => ['nullable', 'string', 'max:180'],
             'has_taught_before' => ['required', 'boolean'],
+            'annee_experience' => ['nullable', 'string', Rule::in(array_keys(Teacher::EXPERIENCE_OPTIONS))],
             'diplomas' => ['required', 'string', 'max:5000'],
             'bio' => ['nullable', 'string', 'max:5000'],
         ]);

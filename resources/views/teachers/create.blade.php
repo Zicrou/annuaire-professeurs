@@ -117,6 +117,7 @@
                     @enderror
                 </div>
 
+
                 <div class="field full">
                     <label for="has_taught_before">
                         Avez-vous déjà enseigné dans un établissement ?
@@ -148,6 +149,25 @@
                     @enderror
                 </div>
 
+
+                <div class="field">
+                    <label for="annee_experience">Années d’expérience</label>
+                    <select
+                        id="annee_experience"
+                        name="annee_experience">
+                        <option value="">Sélectionnez vos années d'expérience</option>
+                        @foreach (\App\Models\Teacher::EXPERIENCE_OPTIONS as $value => $label)
+                            <option value="{{ $value }}" @selected(old('annee_experience', $teacher?->annee_experience) === $value)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('annee_experience')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+
                 <div class="field full">
                     <label for="diplomas">Diplômes et qualifications *</label>
                     <textarea
@@ -156,7 +176,7 @@
                         required
                         maxlength="5000"
                         placeholder="Un diplôme par ligne :
-Master en… — Université… (année)"
+                                        Master en… — Université… (année)"
                     >{{ old('diplomas', $teacher?->diplomas) }}</textarea>
                     <span class="hint">
                         Indiquez le diplôme, l’établissement et éventuellement l’année.
